@@ -604,7 +604,7 @@ func CheckCatalogFork(ctx context.Context, env *Env) doctor.Result {
 	upstream := engine.UpstreamCatalog
 
 	if _, err := env.Run.Capture(ctx, "gh", "repo", "view", fork, "--json", "name"); err != nil {
-		return ok(name, fork+" does not exist yet — init will fork it")
+		return ok(name, fork+" does not exist yet — apply will fork it")
 	}
 
 	out, err := env.Run.Capture(ctx, "gh", "api",
@@ -763,7 +763,7 @@ func CheckVendFreshness(ctx context.Context, env *Env) doctor.Result {
 	switch {
 	case len(diverged) > 0:
 		return warn(name, fmt.Sprintf(
-			"%s carry local commits their remote does not have — init cannot fast-forward these, so "+
+			"%s carry local commits their remote does not have — apply cannot fast-forward these, so "+
 				"the install provisions from whatever is on disk. Nothing published names that state, "+
 				"which means the run is not reproducible and cannot be tagged.%s%s",
 			strings.Join(diverged, ", "),
@@ -775,12 +775,12 @@ func CheckVendFreshness(ctx context.Context, env *Env) doctor.Result {
 			}(), uncheckedNote))
 	case len(behind) > 0:
 		return warn(name, fmt.Sprintf(
-			"%s behind their remote — init fast-forwards them.%s", strings.Join(behind, ", "), uncheckedNote))
+			"%s behind their remote — apply fast-forwards them.%s", strings.Join(behind, ", "), uncheckedNote))
 	case len(unchecked) > 0:
 		return warn(name, fmt.Sprintf("%d of %d checkout(s) compared and current.%s",
 			examined, len(dirs)-len(uncloned), uncheckedNote))
 	case examined == 0:
-		return ok(name, "nothing cloned yet — init clones "+strings.Join(uncloned, ", "))
+		return ok(name, "nothing cloned yet — apply clones "+strings.Join(uncloned, ", "))
 	}
 	return ok(name, fmt.Sprintf("%d checkout(s) compared with their remote and current", examined))
 }

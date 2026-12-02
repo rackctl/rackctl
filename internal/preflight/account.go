@@ -390,8 +390,8 @@ func CheckBucketNames(ctx context.Context, env *Env) doctor.Result {
 	case len(ours) > 0:
 		return fail(name, fmt.Sprintf(
 			"these buckets already exist in this account and %s is not live — %s. They are wreckage "+
-				"from a previous run, or buckets a teardown could not empty. Run `rackctl destroy "+
-				"--apply` (add --force-buckets outside development), or empty and delete them by "+
+				"from a previous run, or buckets a teardown could not empty. Run `rackctl destroy` "+
+				"(add --force-buckets outside development), or empty and delete them by "+
 				"hand. Note that a bucket left behind means its component's terraform state and the "+
 				"account have diverged.", clusterName(cfg), strings.Join(ours, ", ")))
 	case len(shared) > 0:
