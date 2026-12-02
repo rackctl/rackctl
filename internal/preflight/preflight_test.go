@@ -339,12 +339,12 @@ exit 0`)
 	}
 }
 
-// A fork that does not exist yet is not a failure — init will create it.
+// A fork that does not exist yet is not a failure — apply will create it.
 func TestCheckCatalogFork_OKWhenForkDoesNotExistYet(t *testing.T) {
 	fakeBin(t, "gh", `exit 1`)
 
 	if r := CheckCatalogFork(context.Background(), testEnv()); r.Status != doctor.OK {
-		t.Fatalf("a missing fork is init's job, not a preflight failure: %s — %s", r.Status, r.Detail)
+		t.Fatalf("a missing fork is apply's job, not a preflight failure: %s — %s", r.Status, r.Detail)
 	}
 }
 
@@ -357,7 +357,7 @@ func TestCheckCatalogFork_OKWhenForkDoesNotExistYet(t *testing.T) {
 // check actually working, which is the failure mode this file exists to stamp out.
 //
 // The fake `gh` exits non-zero for everything: without the short-circuit the `repo view`
-// fails and the check takes the "does not exist yet — init will fork it" branch, which is
+// fails and the check takes the "does not exist yet — apply will fork it" branch, which is
 // also OK. So the assertion is on the DETAIL, not merely on the status.
 func TestCheckCatalogFork_OrgThatPublishesTheCatalogHasNoFork(t *testing.T) {
 	fakeBin(t, "gh", `exit 1`)
@@ -511,7 +511,7 @@ func TestCheckVendFreshness_SilentOnDisabledRepos(t *testing.T) {
 
 // Counting only HEAD..upstream measures lag and is blind to the case that actually
 // breaks reproducibility: a checkout carrying commits the remote does not have. It cannot
-// fast-forward, so init leaves it alone and the install provisions from code no tag names.
+// fast-forward, so apply leaves it alone and the install provisions from code no tag names.
 func TestCheckVendFreshness_ReportsDivergenceNotLag(t *testing.T) {
 	env := vendEnv(t, `case "$repo" in landing-zone) printf '3\t1\n' ;; *) printf '0\t0\n' ;; esac`)
 
@@ -523,7 +523,7 @@ func TestCheckVendFreshness_ReportsDivergenceNotLag(t *testing.T) {
 		t.Errorf("both sides of the divergence must be shown:\n%s", r.Detail)
 	}
 	if !strings.Contains(r.Detail, "cannot fast-forward") {
-		t.Errorf("divergence must not read like ordinary lag — init cannot fix it:\n%s", r.Detail)
+		t.Errorf("divergence must not read like ordinary lag — apply cannot fix it:\n%s", r.Detail)
 	}
 }
 

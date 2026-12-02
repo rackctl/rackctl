@@ -75,13 +75,14 @@ recur:
 - **`bucket names`** — an S3 name this run would create is already taken. S3 names are
   globally unique across every AWS account, so this is unrecoverable by retry: rename the
   cluster.
-- **`vcpu quota`** — a fresh account caps at ~32 vCPU. With `quotas.autoRequest` on,
-  `rackctl apply` files the increase before the gate, or finds the request already open,
-  and exits `9` refused naming the request id and its case id. It files only once the
+- **`vcpu quota`** — the EC2 standard on-demand vCPU quota (`L-1216C47A`) is below
+  `quotas.vcpu` (default 256), and a fresh account caps at ~32. With `quotas.autoRequest`
+  on, `rackctl apply` files the increase before the gate, or finds the request already
+  open, and exits `9` refused naming the request id and its case id. It files only once the
   credentials match `cloud.accountId`; a mismatch files nothing and the gate's `aws
-  identity` check refuses it. AWS takes minutes to days to
-  grant it; re-run `rackctl apply` once it has. `rackctl check` names the open request too,
-  and with `autoRequest` off it prints the `aws service-quotas` command to file it yourself.
+  identity` check refuses it. AWS takes minutes to days to grant it; re-run `rackctl apply`
+  once it has, or lower `quotas.vcpu`. `rackctl check` names the open request too, and with
+  `autoRequest` off it prints the `aws service-quotas` command to file it yourself.
 - **`github token`** — `org.gitops.tenantsRepo` is set, which arms cluster-bootstrap's
   GitHub provider, and that provider authenticates from `GITHUB_TOKEN` and nothing else.
   `gh auth login` stores the credential in gh's keyring and exports nothing. Export
