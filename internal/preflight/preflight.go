@@ -719,7 +719,7 @@ func CheckVendFreshness(ctx context.Context, env *Env) doctor.Result {
 	for _, d := range dirs {
 		env.Run.Dir = d.dir
 		if _, err := env.Run.Capture(ctx, "git", "rev-parse", "--git-dir"); err != nil {
-			uncloned = append(uncloned, d.repo) // not cloned yet — init will clone it
+			uncloned = append(uncloned, d.repo) // not cloned yet — apply will clone it
 			continue
 		}
 		if _, err := env.Run.Capture(ctx, "git", "fetch", "--quiet", "origin"); err != nil {
@@ -728,7 +728,7 @@ func CheckVendFreshness(ctx context.Context, env *Env) doctor.Result {
 		}
 		// Both sides in one call. Counting only HEAD..upstream measures lag and is blind
 		// to the case that actually matters: a checkout carrying commits the remote does
-		// not have. That one cannot fast-forward, so init leaves it exactly as it is and
+		// not have. That one cannot fast-forward, so apply leaves it exactly as it is and
 		// the install provisions from code no tag can ever name.
 		out, err := env.Run.Capture(ctx, "git", "rev-list", "--left-right", "--count", "HEAD...@{upstream}")
 		if err != nil {
