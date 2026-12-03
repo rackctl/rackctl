@@ -93,10 +93,11 @@ func runPipeline(ctx context.Context, write bool) error {
 
 	// Gate the spend.
 	//
-	// Every failure of the first four provisioning runs was knowable before a single resource
-	// was created — a bucket name already taken in S3's global namespace, state describing a
-	// cluster that had been deleted, a KMS alias orphaned by a scheduled key deletion, a
-	// catalog fork one commit behind. Each cost a full run, and several cost a teardown too.
+	// Every check the gate runs reads something knowable before a single resource is
+	// created — a bucket name already taken in S3's global namespace, state describing a
+	// cluster that has been deleted, a KMS alias orphaned by a scheduled key deletion, a
+	// catalog fork behind upstream — so refusing here costs seconds, where the same failure
+	// found by the apply costs the provisioning that preceded it.
 	//
 	// --skip-preflight exists because a check can be wrong and must never be the thing that
 	// stands between an operator and their own cloud — but it has to be asked for.

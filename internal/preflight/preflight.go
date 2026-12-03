@@ -4,22 +4,21 @@
 // # WHY THIS EXISTS
 //
 // `doctor` inspects a PROVISIONED platform. It needs a live cluster, so it can only
-// tell you why an install broke — never that it was going to. Each of these failures is
-// knowable in advance, and each costs a full run when it is found any later:
+// tell you why an install broke — never that it was going to. Each failure below is
+// knowable before a resource is created, has a check in Run, and is fatal or misleading
+// when left until the apply:
 //
 //   - `BucketAlreadyExists` on a bucket name that is globally unique across every AWS
 //     account on earth. Unrecoverable by retry, and surfaced only once the apply reaches
-//     the bucket — minutes of provisioning after the name became knowable.
-//   - `ResourceInUseException` — two components claiming Pod Identity for one service
-//     account. A service account can hold exactly one association.
-//   - A `gh repo fork` 403 against the fork an earlier attempt left, which, read as an
-//     error, stops every re-run of `rackctl apply`.
+//     the bucket — minutes of provisioning after the name became knowable
+//     (CheckBucketNames).
 //   - Terraform state that still claims resources after the cloud was emptied out of
-//     band. Every component reconciles against things that are not there.
+//     band. Every component reconciles against things that are not there
+//     (CheckStaleState).
 //   - A KMS key scheduled for deletion whose ALIAS was left behind — the next install
-//     dies on AliasAlreadyExists against a key that cannot be revived.
+//     dies on AliasAlreadyExists against a key that cannot be revived (CheckCollisions).
 //   - A catalog fork behind upstream, which builds a cluster missing whatever upstream
-//     carries and the fork does not.
+//     carries and the fork does not (CheckCatalogFork).
 //
 // None of these are cloud failures. They are collisions with the wreckage of a previous
 // attempt, and a machine can enumerate them in seconds.
