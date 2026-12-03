@@ -633,7 +633,7 @@ func TestOwner_ProvesIsScopedToTheRunsOrg(t *testing.T) {
 }
 
 // A dry-run must ENUMERATE, not just describe. The whole point of the negative test is that
-// `rackctl destroy` without --apply can be pointed at a live account and shown to select
+// `rackctl destroy --dry-run` can be pointed at a live account and shown to select
 // nothing pre-existing; a dry-run that queries nothing cannot show anything.
 func TestOperatorRoles_DryRunEnumeratesSoItCanBeNegativeTested(t *testing.T) {
 	f := &recordingIAM{fakeIAM: newFakeIAM()}

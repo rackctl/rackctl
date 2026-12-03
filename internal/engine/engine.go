@@ -114,7 +114,7 @@ var PlatformExists = func(ctx context.Context, st *State) PlatformState {
 }
 
 // Run executes each phase in order. On failure, completed phases are torn down
-// in reverse so a half-failed init never strands billable resources.
+// in reverse so a half-failed `rackctl apply` never strands billable resources.
 func (e *Engine) Run(ctx context.Context, st *State) error {
 	if st.Outputs == nil {
 		st.Outputs = map[string]string{}

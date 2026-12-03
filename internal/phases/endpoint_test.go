@@ -130,8 +130,8 @@ func TestClusterEndpointEnv_AutodetectScopesToSlash32(t *testing.T) {
 }
 
 // A dry-run makes no network call: the resolver must not run, and no CIDR is injected (the
-// value is supplied at --apply, once it is actually known). landing-zone fails closed on the
-// public+empty combination by design, so a plan intentionally leaves it unset.
+// value is supplied by `rackctl apply`, once it is actually known). landing-zone fails
+// closed on the public+empty combination by design, so a plan intentionally leaves it unset.
 func TestClusterEndpointEnv_DryRunDoesNotDetectOrInjectCIDRs(t *testing.T) {
 	withEKS(t, noCluster)
 	withResolver(t, func(context.Context) (string, error) {

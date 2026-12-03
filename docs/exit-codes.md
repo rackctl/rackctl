@@ -1,8 +1,8 @@
 # Exit codes
 
-Every rackctl failure used to exit 1. A retry loop, a CI step or an agent could not then
-tell "this config is invalid" from "the platform is half-built and billing" — outcomes that
-call for opposite next moves.
+Each rackctl failure exits with a status that names its outcome, so a retry loop, a CI step
+or an agent can tell "this config is invalid" from "the platform is half-built and billing" —
+outcomes that call for opposite next moves.
 
 The numbers are a contract. They are asserted by `TestExitCodes_AreStableAndDistinct` and
 must not be renumbered.
@@ -21,9 +21,8 @@ must not be renumbered.
 | 9 | `refused` | A command refused before it touched anything: an `apply` stopped before any spend (a pin that does not resolve, a landing-zone or eks-agent-platform checkout missing a live root, a portal datastore key with no mapping, the preflight phase's tool or identity check, a short vCPU quota whose increase is filed or already pending), or a `rackctl destroy` refused before any destroy (an eks-fleet hub with live spokes). | Nothing changed. The message names what to fix. A destroy refusal says it repointed kubectl. |
 | 10 | `unhealthy` | `rackctl check` ran and found the platform unhealthy, found kubectl pointed at a different cluster, or found the cluster in EKS and could not reach it from this shell. | Read the failed checks. For an unreachable or wrong cluster, run the `aws eks update-kubeconfig` line the check prints and re-run it. |
 
-Codes `9` and `10` are additive: no existing code was renumbered. A caller that
-tested `rackctl check` for exactly `1` now sees `3` or `10` for a check that ran and failed,
-and `1` only for a check that could not run.
+A caller that tests `rackctl check` for exactly `1` sees only a check that could not run: a
+check that ran and failed exits `3` or `10`.
 
 A backstop is a sweep that guards something terraform cannot see: the in-cluster reap, the
 operator IAM roles, the Karpenter nodes and the orphaned EBS volumes. One that failed or did
@@ -109,9 +108,9 @@ Each result's `status` is one of:
 | `fail` | The install would not succeed, or the platform is unhealthy. `passed` is false. |
 | `skip` | The check does not apply to this config — a disabled feature asked nothing. `passed` treats it like `ok`, because nothing failed. |
 
-A consumer that filtered on `status=="ok"` to mean "not a problem" should read `skip` the
-same way. Checks for disabled features reported `ok` before `skip` existed; they now report
-`skip`, so a filter that accepts only `ok` counts them as findings.
+A consumer that filters on `status=="ok"` to mean "not a problem" should read `skip` the
+same way. A check for a disabled feature reports `skip`, so a filter that accepts only `ok`
+counts it as a finding.
 
 `clusterHealth` is `asserted`, `unreachable`, `wrong-cluster` or `not-asserted`. It is
 load-bearing: an empty `platform` list means "no findings" only when `clusterHealth` is

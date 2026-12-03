@@ -162,7 +162,7 @@ func clusterEndpointEnv(ctx context.Context, st *engine.State, verb string) ([]s
 			"IP via %s and scope the endpoint to <that-ip>/32", ipEchoEndpoint)
 		// Nothing to inject in dry-run: no network call is made, and a public endpoint with
 		// no allow-list is exactly the combination landing-zone fails closed on — the CIDR is
-		// supplied at --apply, once it is actually known.
+		// supplied by `rackctl apply`, once it is actually known.
 		return env, nil
 	}
 	ip, err := egressResolver(ctx)

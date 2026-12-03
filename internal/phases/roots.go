@@ -34,32 +34,26 @@ var componentGateRemedy = map[string]string{
 // completed phases back down: the operator pays for a cluster, waits for it, and watches
 // it be destroyed over a path that could have been checked in a millisecond.
 //
-// This was not hypothetical when it was written. landing-zone's live tree is authored per
-// environment, and agent-iam — which CoreComponents appends BY DEFAULT, because
-// AgentPlatform.Enable nil means enabled — had a leaf only under workload-development, so
-// every `rackctl apply` with environment: staging or production ended exactly this
-// way.
-//
-// Upstream has since added the missing leaves: all three workload environments now carry
-// every component CoreComponents can emit, and this guard passes on the happy path for all
-// of them. That is what a precondition should look like once the thing it guards is
-// correct, and it is the reason to keep it rather than to delete it — one os.Stat per
-// component, holding a property nothing else holds, ready for the next divergence.
+// landing-zone's live tree is authored per account, region and environment, so whether a
+// component has a leaf is a fact about the tree, not about rackctl. agent-iam, which
+// CoreComponents appends BY DEFAULT (AgentPlatform.Enable nil means enabled), is as exposed
+// as any component: a tree with no agent-iam leaf in the target environment fails a default
+// config exactly this way. On a tree that carries every leaf, the guard costs one os.Stat
+// per component and holds a property nothing else holds.
 //
 // The check is generic rather than a per-component environment allow-list. Hard-coding
 // which environments carry which leaves would copy landing-zone's live-tree shape into
-// this repo — the forking rackctl exists not to do — and would go stale the moment a
-// missing root is added upstream. Statting what is actually there keeps working either
-// way.
+// this repo — the forking rackctl exists not to do — and would go stale whenever upstream
+// adds or removes a root. Statting what is actually there keeps working either way.
 //
-// Every failure is a refusal (engine.Refuse, a NoRollbackError), and that is load-bearing rather
-// than defensive. This guard's entire premise is that NOTHING has been provisioned yet,
-// so there is nothing for a rollback to reclaim — but the engine's teardown is not a
-// no-op on an empty run. It runs `kubectl delete platforms|tenants|nodeclaims|pvc --all -A`
-// against whatever cluster the kubeconfig currently points at. An operator bootstrapping
-// staging from a laptop pointed at a healthy development cluster would have this guard
-// fire correctly and then destroy the platform they were not touching. A precondition
-// check must never be able to demolish something it exists to protect.
+// Every failure is a refusal (engine.Refuse, a NoRollbackError). This guard's entire
+// premise is that NOTHING has been provisioned yet, so there is nothing for a rollback to
+// reclaim — but the engine's teardown is not a no-op on an empty run. It runs
+// `kubectl delete platforms|tenants|nodeclaims|pvc --all -A` against whatever cluster the
+// kubeconfig currently points at. An operator bootstrapping staging from a laptop pointed
+// at a healthy development cluster would have this guard fire correctly and then destroy
+// the platform they were not touching. A precondition check must never be able to demolish
+// something it exists to protect.
 func assertComponentRoots(st *engine.State) error {
 	comps := CoreComponents(st.Config)
 
@@ -75,7 +69,7 @@ func assertComponentRoots(st *engine.State) error {
 	// and does not pull — acquire printed both. So the tree on disk is either absent or
 	// arbitrarily old, and a hard failure would block a plan for a config that applies
 	// perfectly once the pull actually happens. Report what is missing and let the plan
-	// continue; the --apply, which pulls before this runs, is where it binds.
+	// continue; `rackctl apply`, which pulls before this runs, is where it binds.
 	if st.Runner.DryRun || !cloned {
 		missing := missingRoots(st, comps)
 		switch {
