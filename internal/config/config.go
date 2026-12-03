@@ -502,9 +502,11 @@ type Quotas struct {
 	VCPU        int   `json:"vcpu"`
 }
 
-// AutoRequestEnabled reports whether preflight may file quota increases. Unset means yes:
-// a fresh account caps at ~32 vCPU and an install that discovers that at provisioning time
-// has already paid for a VPC.
+// AutoRequestEnabled reports whether `rackctl apply` may file the EC2 vCPU quota increase:
+// requestQuota (cmd/quota.go) files it ahead of the preflight gate, and the preflight phase
+// files it unless the quota reads at or above quotas.vcpu. The gate itself only reads. Unset
+// means yes: a fresh account caps at ~32 vCPU and an install that discovers that at
+// provisioning time has already paid for a VPC.
 func (q Quotas) AutoRequestEnabled() bool { return q.AutoRequest == nil || *q.AutoRequest }
 
 type Addons struct {
@@ -560,7 +562,7 @@ type Observability struct {
 	//
 	// Treat the tier as a day-0 decision for a given cluster. rackctl injects it
 	// unconditionally, and an ambient TF_VAR overrides the value a leaf pinned, so re-running
-	// init with the tier changed is not a no-op: full→floor prunes Loki, Tempo,
+	// `rackctl apply` with the tier changed is not a no-op: full→floor prunes Loki, Tempo,
 	// grafana-operator and the dashboards, with a telemetry gap while it happens. See
 	// eks-gitops/docs/runbooks/observability-tier.md before flipping one on a live cluster.
 	Tier ObservabilityTier `json:"tier"`
@@ -821,9 +823,9 @@ func (c *Config) ApplyDefaults() {
 	// Field by field, for the third time in this function and for the same reason:
 	// replacing the struct wholesale wipes a sibling the operator set deliberately.
 	// `quotas: {autoRequest: false}` with no vcpu is the natural way to say "do not file
-	// a quota increase on my behalf", and taking the whole default struct turned it back
-	// on — so preflight filed a real AWS request against an account whose operator had
-	// declined it.
+	// a quota increase on my behalf", and taking the whole default struct would turn it
+	// back on — so `rackctl apply` would file a real AWS request against an account whose
+	// operator declined it.
 	if c.Quotas.AutoRequest == nil {
 		c.Quotas.AutoRequest = d.Quotas.AutoRequest
 		fill("quotas.autoRequest", fmt.Sprintf("%t", *c.Quotas.AutoRequest))

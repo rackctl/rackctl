@@ -442,18 +442,18 @@ func TestGitURL_IsTheOrgFork_NotUpstream(t *testing.T) {
 
 // The cluster phase must leave st.Runner.Env exactly as it found it.
 //
-// This is the invariant that was violated. `cluster.Run` appended TF_VAR_cluster_name and
-// the endpoint/network levers straight onto the shared Runner, so they were not inputs to
-// the cluster component — they were inputs to every terragrunt invocation for the rest of
-// the run. secrets, agent-iam, managed-monitoring, dns, cluster-addons and cluster-bootstrap
-// all received the cluster BASE name while their own envcommon was simultaneously handing
-// them `cluster_name = <environment>-<base>`. An ambient TF_VAR beats a terragrunt `inputs`
-// value, so the leaked base name won, silently, and nothing failed loudly enough to notice.
+// The Runner is shared by every terragrunt invocation for the rest of the run, so a
+// TF_VAR_cluster_name or endpoint/network lever that `cluster.Run` appended straight onto it
+// would not be an input to the cluster component — it would be an input to every later
+// landing-zone component that declares the variable. secrets, agent-iam, managed-monitoring,
+// observability, druid, tenant-substrate, cluster-addons and cluster-bootstrap each declare
+// cluster_name, and their own envcommon hands them `cluster_name = <environment>-<base>`. An
+// ambient TF_VAR beats a terragrunt `inputs` value, so the leaked BASE name would win,
+// silently, and nothing would fail loudly enough to notice.
 //
-// componentEnv now scopes each variable to the one invocation that declares it, and tg()
+// componentEnv scopes each variable to the one invocation that declares it, and tg()
 // restores the Runner afterwards. Asserting the Runner is unchanged is the cheapest way to
-// pin that: it holds no matter how many levers are added later, which matters because the
-// campaign's next target adds several.
+// pin that: it holds no matter how many levers are added.
 func TestClusterPhase_DoesNotLeakTFVarsIntoLaterPhases(t *testing.T) {
 	cfg := baseCfg()
 	cfg.Cluster.Name = "platform"

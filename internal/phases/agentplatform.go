@@ -323,7 +323,7 @@ func logsKMSKey(st *engine.State, dataKMS string) string {
 // key, or they were never read in this run.
 func needOutput(st *engine.State, key, producer string) (string, error) {
 	v := st.Outputs[key]
-	// A dry-run captures nothing — captureOutputs returns immediately without --apply — so
+	// A dry-run captures nothing — captureOutputs returns immediately under DryRun — so
 	// every one of these would be missing, and treating that as an error would make a PLAN
 	// fail, and (worse) trip the rollback. A plan's job is to say what would happen. The
 	// placeholder is deliberately not a plausible value: it appears in the printed TF_VAR so

@@ -113,12 +113,11 @@ addons:
                                   # the flag the destroy deletes the deepstorage segments (no versioning, no expiry,
                                   # only copy) and then wedges on DeleteDBCluster with the cluster and VPC billing.
                                   #
-                                  # `accelerators` used to sit here. The GPU path is deleted upstream — the
-                                  # ApplicationSet, the accelerator-pools component and its live roots, and
-                                  # landing-zone's variable and cluster label. A config still carrying the key is
-                                  # REFUSED at load rather than ignored, because the decoder drops unknown keys and
-                                  # a request that silently gets nothing is the failure this tool exists to remove.
-                                  # The model path is Bedrock; see agentPlatform below.
+                                  # `accelerators` is not a field: no GPU path exists upstream — no ApplicationSet, no
+                                  # accelerator-pools component or live roots, and no landing-zone variable or cluster
+                                  # label. A config carrying the key is REFUSED at load rather than ignored, because the
+                                  # decoder drops unknown keys and a request that silently gets nothing is the failure
+                                  # this tool exists to remove. The model path is Bedrock; see agentPlatform below.
 
 dns:
   hostedZone: acme.example.com   # the zone this platform owns. Applies landing-zone's dns component, which creates
@@ -208,17 +207,16 @@ controlPlane:
 firstTenant:                      # optional smoke test (phase 9). Vends this tenant from
                                   # eks-agent-platform/charts/tenant into the eks-agent-platform namespace and
                                   # waits for status.phase: Ready. It proves the vending + identity path only —
-                                  # charts/tenant cannot express spec.datastores, spec.identity.capabilities or
-                                  # spec.identity.directSecretReads, which is where a tenant's AWS grants now
-                                  # come from.
+                                  # phase 9 sets none of the chart's datastores, identity.capabilities or
+                                  # identity.directSecretReads values, so the datastore, capability and secret-read
+                                  # grants a Platform declares through them are not exercised.
   name: blank
   persona: generic
   tenant: example
   monthlyBudgetUsd: 100
 
 # versions pins the platform repos this install is built from. Omit the block, or any
-# field in it, to track that repo's default branch — which is what rackctl does without
-# it, so an existing config keeps working and pinning is opt-in per repo.
+# field in it, to track that repo's default branch; pinning is opt-in per repo.
 #
 # A pinned ref is CHECKED OUT and never fast-forwarded, and an unknown ref STOPS the run
 # rather than falling back to the default branch: a pin that silently tracks HEAD builds

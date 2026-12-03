@@ -190,13 +190,15 @@ func componentDir(st *engine.State, component string) string {
 // apply / destroy run a landing-zone Terragrunt component for the current env, with the
 // TF_VARs that component declares and no others.
 //
-// Scoping is the point. The Runner is shared by every phase for the whole run, so the old
-// idiom — `st.Runner.Env = append(st.Runner.Env, ...)` in the cluster phase — did not
-// configure the cluster component, it configured EVERY terragrunt invocation that followed
-// it. TF_VAR_cluster_name reached secrets, agent-iam, managed-monitoring, dns, cluster-addons
-// and cluster-bootstrap, whose own envcommon simultaneously hands them
-// `cluster_name = <environment>-<base>`. And an ambient TF_VAR beats a terragrunt `inputs`
-// value, so the leaked base name won that argument silently.
+// Scoping is the point. The Runner is shared by every phase for the whole run, so
+// `st.Runner.Env = append(st.Runner.Env, ...)` in the cluster phase would not configure the
+// cluster component, it would configure EVERY terragrunt invocation that followed it.
+// OpenTofu ignores a TF_VAR for a variable the component does not declare, but every later
+// landing-zone component that declares cluster_name — secrets, agent-iam, managed-monitoring,
+// observability, druid, tenant-substrate, cluster-addons and cluster-bootstrap — would
+// receive the base name while its own envcommon hands it `cluster_name = <environment>-<base>`.
+// And an ambient TF_VAR beats a terragrunt `inputs` value, so the leaked base name would win
+// that argument silently.
 //
 // A variable is scoped to the invocation that needs it, or it is a global — there is no
 // third thing, and `cmd/tgenv.go` is where the genuine globals live.
@@ -605,14 +607,14 @@ func cloneOrUpdate(ctx context.Context, st *engine.State, url, dir, ref string) 
 // brings it up to date with upstream.
 //
 // `gh repo fork` returns HTTP 403 "Name already exists on this account" when the fork
-// is there, which is not an error — it is the desired state. Treating it as one meant
-// that once a fork existed, init could NEVER run again:
+// is there, which is not an error — it is the desired state. Treated as one, it stops
+// every `rackctl apply` once a fork exists:
 //
 //	failed to fork: HTTP 403: Name already exists on this account
 //	✗ [2/10] Acquire platform repos — gh: exit status 1
 //
 // And a fork always exists after the first attempt, because the rollback (rightly)
-// does not delete the operator's GitHub repo. So every retry after any failure died
+// does not delete the operator's GitHub repo. So every retry after any failure would die
 // here, before touching the cloud.
 //
 // But "the fork exists" is not "the fork is current" — the same distinction
@@ -926,7 +928,7 @@ func (substrate) Run(ctx context.Context, st *engine.State) error {
 	// Disclose the tier, because rackctl injects it over whatever the leaf pinned and every
 	// other lever that does that prints what it would land (see network.go). floor gets the
 	// louder line: it is the one value that can PRUNE a running cluster's telemetry, since
-	// re-running init is normal and an ambient TF_VAR wins over the leaf.
+	// re-running `rackctl apply` is normal and an ambient TF_VAR wins over the leaf.
 	if st.Config.FullObservability() {
 		note(st, "observability tier: full — applying managed-monitoring (AMP + AMG) and labelling the cluster "+
 			"observability/tier=full, which is what the in-cluster LGTM stack and the AMP remote-write Secret "+
@@ -1770,10 +1772,9 @@ func (smoke) Run(ctx context.Context, st *engine.State) error {
 
 	note(st, "vending first tenant %q (tenant=%s persona=%s, $%d/mo) from charts/tenant into %s",
 		ft.Name, ft.Tenant, ft.Persona, ft.MonthlyBudgetUSD, ns)
-	note(st, "this proves the vending + identity path only: charts/tenant emits displayName/persona/tenant/"+
-		"isolation/budget/identity.{allowedModelFamilies,extraPolicyArns}/compliance, and cannot express "+
-		"spec.datastores, spec.identity.capabilities or spec.identity.directSecretReads — so the tenant's AWS "+
-		"datastore and capability grants are not exercised here")
+	note(st, "this proves the vending + identity path only: this phase sets none of charts/tenant's "+
+		"datastores, identity.capabilities or identity.directSecretReads values, so the tenant's AWS "+
+		"datastore, capability and secret-read grants are not exercised here")
 
 	// The config's model boundary and compliance flags must reach the tenant, not just
 	// the operator's IAM. charts/tenant exposes exactly the matching paths, and passing

@@ -3,25 +3,27 @@
 //
 // # WHY THIS EXISTS
 //
-// `doctor` inspects a PROVISIONED platform. It needs a live cluster, so it can only
-// tell you why an install broke — never that it was going to. Every failure of the
-// first four provisioning runs was knowable in advance and cost a full run to find:
+// The doctor checks (internal/doctor, which `rackctl check` runs once the cluster is
+// reachable) inspect a PROVISIONED platform. They need a live cluster, so they can only
+// tell you why an install broke — never that it was going to. Each failure below is
+// knowable before a resource is created, has a check in Run, and is fatal or misleading
+// when left until the apply:
 //
 //   - `BucketAlreadyExists` on a bucket name that is globally unique across every AWS
 //     account on earth. Unrecoverable by retry, and surfaced only once the apply reaches
-//     the bucket — minutes of provisioning after the name became knowable.
-//   - `ResourceInUseException` — two components claiming Pod Identity for one service
-//     account. A service account can hold exactly one association.
-//   - A `gh repo fork` 403 that made `init` permanently un-rerunnable.
-//   - Terraform state that still claimed 90 resources after the cloud was emptied out
-//     of band. Every component reconciles against things that are not there.
+//     the bucket — minutes of provisioning after the name became knowable
+//     (CheckBucketNames).
+//   - Terraform state that still claims resources after the cloud was emptied out of
+//     band. Every component reconciles against things that are not there
+//     (CheckStaleState).
 //   - A KMS key scheduled for deletion whose ALIAS was left behind — the next install
-//     dies on AliasAlreadyExists against a key that cannot be revived.
-//   - A catalog fork one commit behind upstream, which would have built a cluster
-//     missing the very fix the run was meant to prove.
+//     dies on AliasAlreadyExists against a key that cannot be revived (CheckCollisions).
+//   - A catalog fork behind upstream, which builds a cluster missing whatever upstream
+//     carries and the fork does not (CheckCatalogFork).
 //
-// None of these are cloud failures. They are collisions with the wreckage of a previous
-// attempt, and a machine can enumerate them in seconds.
+// None of these are cloud failures. Each comes from state outside this run — a previous
+// attempt's wreckage, a name another account holds, a fork upstream has moved past — and a
+// machine can enumerate them in seconds.
 //
 // # THE RULE
 //

@@ -53,14 +53,14 @@ func TestAssertComponentRoots_AllPresentPasses(t *testing.T) {
 	}
 }
 
-// The test that would have caught the live bug.
+// A component with no live root is refused before anything is spent.
 //
 // agent-iam is appended to CoreComponents BY DEFAULT (AgentPlatform.Enable nil means
-// enabled) but landing-zone carries a live root for it only under workload-development.
-// Without this guard a `rackctl apply` with environment: staging builds a VPC and
-// an EKS control plane in the cluster phase, then hits a path that does not exist in the
-// substrate phase — and clean-on-failure destroys both. The guard turns that into a
-// one-second error, one phase after the clone and before anything is provisioned.
+// enabled), so a staging tree without its leaf is a default config's problem. Without this
+// guard a `rackctl apply` with environment: staging builds a VPC and an EKS control plane
+// in the cluster phase, then hits a path that does not exist in the substrate phase — and
+// clean-on-failure destroys both. The guard turns that into a one-second error, one phase
+// after the clone and before anything is provisioned.
 //
 // This is the one place in the repo where asserting on error TEXT is right: the remedy is
 // the operator-facing payload, and a guard that fires without naming the knob to turn off
@@ -93,7 +93,7 @@ func TestAssertComponentRoots_MissingRootIsCaughtBeforeSpending(t *testing.T) {
 // A dry-run's verdict can only be advisory: acquire PRINTS the clone and the pull rather
 // than running them, so the tree on disk is either absent or arbitrarily old. Failing a
 // plan-only command over a stale checkout would block a config that applies perfectly
-// once the pull actually happens, so a dry-run reports and continues. The --apply, which
+// once the pull actually happens, so a dry-run reports and continues. `rackctl apply`, which
 // pulls first, is where it binds.
 func TestAssertComponentRoots_DryRunNeverFails(t *testing.T) {
 	cfg := baseCfg()

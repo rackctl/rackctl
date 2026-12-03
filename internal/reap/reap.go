@@ -20,9 +20,10 @@
 //     nothing, billing.
 //
 // This lives in its own package because BOTH paths that tear a platform down need it:
-// `rackctl destroy`, and the engine's rollback when an init fails partway. A rollback is
-// the harder case of the two — it runs against a half-built cluster where the controllers
-// were very likely never healthy, which is exactly when their finalizers have not run.
+// `rackctl destroy`, and the engine's rollback when a `rackctl apply` fails partway. A
+// rollback is the harder case of the two — it runs against a half-built cluster where the
+// controllers were very likely never healthy, which is exactly when their finalizers have
+// not run.
 package reap
 
 import (
@@ -494,8 +495,8 @@ func reapOperatorRoles(ctx context.Context, run execer, dryRun bool, out io.Writ
 	// dry-run of a destructive sweep exists for — what would this actually select? — by
 	// restating the filter back.
 	//
-	// Now it says what it will do and then does the read-only half for real, so
-	// `rackctl destroy` without --apply can be pointed at a live account and SHOWN to select
+	// It therefore says what it will do and then does the read-only half for real, so
+	// `rackctl destroy --dry-run` can be pointed at a live account and SHOWN to select
 	// nothing pre-existing. That is a negative test rather than a promise.
 	//
 	// --path-prefix is a server-side filter and the CLI auto-paginates, so this returns
@@ -625,17 +626,19 @@ func forceDeleteRole(ctx context.Context, run execer, name string) error {
 // Terminating, so an interrupted or half-finalized teardown does not leave the cluster
 // wedged. It is the companion to OperatorRoles and MUST run after it.
 //
-// A Platform blocks its own deletion with a finalizer that deletes the tenant namespace,
-// revokes the KMS grant, trims the artifacts-bucket policy, and deletes the IAM roles. When
-// the operator cannot finish that — it is crashlooping, or was itself already pruned by the
-// cluster-bootstrap teardown — the CR is pinned in Terminating with nothing left alive to
-// finalize it. On a re-run or a `doctor` afterward that reads as an unrecoverable wedge.
+// A Platform blocks its own deletion with a finalizer that deletes the tenant namespace and
+// its ArgoCD AppProject, trims the artifacts-bucket policy, and deletes the tenant's IAM roles
+// and impersonation RBAC. When the operator cannot finish that — it is crashlooping, or was
+// itself already pruned by the cluster-bootstrap teardown — the CR is pinned in Terminating
+// with nothing left alive to finalize it. On a re-run or a `rackctl check` afterward that
+// reads as an unrecoverable wedge.
 //
-// In a teardown the finalizer is by then guarding nothing: the namespace and KMS grant die
-// with the cluster, the buckets and roles are destroyed by terraform, and OperatorRoles has
-// already force-deleted the roles. So removing it is safe — and ONLY here. This is called
-// exclusively from the two teardown paths; run anywhere else, dropping a finalizer would
-// orphan live AWS state, which is the precise failure this whole package exists to prevent.
+// In a teardown the finalizer is by then guarding nothing: the namespace, AppProject and
+// impersonation RBAC die with the cluster, the buckets and roles are destroyed by terraform,
+// and OperatorRoles has already force-deleted the roles. So removing it is safe — and ONLY
+// here. This is called exclusively from the two teardown paths; run anywhere else, dropping
+// a finalizer would orphan live AWS state, which is the precise failure this whole package
+// exists to prevent.
 //
 // Best-effort and cluster-optional: a teardown against an unreachable cluster has no CRs to
 // unstick, which is not an error.

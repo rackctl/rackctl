@@ -475,7 +475,7 @@ func (r *Runner) retryRead(ctx context.Context, name string, once func() (string
 // in dry-run it selects nothing at all, for the wrong reason.
 //
 // So: enumeration is read-only and always executes; mutation goes through Run and respects
-// DryRun. That split is what makes `destroy` (no --apply) a real negative test.
+// DryRun. That split is what makes `rackctl destroy --dry-run` a real negative test.
 //
 // Callers must only pass list/describe/get verbs. Nothing here enforces that, and nothing
 // can — it is a contract, and the reason this is a separate method rather than a flag on

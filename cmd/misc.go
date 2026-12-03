@@ -544,10 +544,9 @@ func spokeGuard(ctx context.Context, run *exec.Runner, cfg *config.Config, reapi
 
 // confirmDestroy blocks until a human types the cluster name, or --yes was passed.
 //
-// destroy lost its --apply flag when the verbs became plan/apply/destroy, and something had to
-// take over the job that flag was doing. A flag is the wrong thing for it anyway: --apply made
-// the destructive invocation differ from the safe one by five characters at the END of a line,
-// where it is read last and copied first.
+// A flag alone cannot be the guard. The destructive invocation and the safe one (--dry-run)
+// differ by a few characters at the END of a line, where they are read last and copied first,
+// so the destructive one asks before it acts.
 //
 // Typing the cluster name is a deliberately worse ergonomic than a y/n, because y/n is answered
 // by reflex and the failure this guards is a reflex failure — tearing down the environment you
