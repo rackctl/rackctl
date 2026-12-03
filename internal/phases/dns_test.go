@@ -150,8 +150,8 @@ func TestComponentEnv_WiresDNS(t *testing.T) {
 
 // And the variables must NOT leak onto other components. domain_name is declared by dns and
 // by nothing else rackctl applies, and an ambient TF_VAR beats a leaf's inputs — the same
-// mechanism by which a runner-wide TF_VAR_cluster_name would override every later component
-// that declares cluster_name.
+// mechanism by which a runner-wide TF_VAR_cluster_name would override every later
+// landing-zone component that declares cluster_name.
 func TestComponentEnv_DNSVarsDoNotLeak(t *testing.T) {
 	st, _ := dnsState(t, "acme.example.com")
 	for _, comp := range []string{"network", "secrets", "agent-iam", "cluster-addons", "cluster-bootstrap"} {

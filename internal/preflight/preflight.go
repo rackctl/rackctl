@@ -3,7 +3,8 @@
 //
 // # WHY THIS EXISTS
 //
-// `doctor` inspects a PROVISIONED platform. It needs a live cluster, so it can only
+// The doctor checks (internal/doctor, which `rackctl check` runs once the cluster is
+// reachable) inspect a PROVISIONED platform. They need a live cluster, so they can only
 // tell you why an install broke — never that it was going to. Each failure below is
 // knowable before a resource is created, has a check in Run, and is fatal or misleading
 // when left until the apply:
@@ -20,8 +21,9 @@
 //   - A catalog fork behind upstream, which builds a cluster missing whatever upstream
 //     carries and the fork does not (CheckCatalogFork).
 //
-// None of these are cloud failures. They are collisions with the wreckage of a previous
-// attempt, and a machine can enumerate them in seconds.
+// None of these are cloud failures. Each comes from state outside this run — a previous
+// attempt's wreckage, a name another account holds, a fork upstream has moved past — and a
+// machine can enumerate them in seconds.
 //
 // # THE RULE
 //

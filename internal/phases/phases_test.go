@@ -445,7 +445,7 @@ func TestGitURL_IsTheOrgFork_NotUpstream(t *testing.T) {
 // The Runner is shared by every terragrunt invocation for the rest of the run, so a
 // TF_VAR_cluster_name or endpoint/network lever that `cluster.Run` appended straight onto it
 // would not be an input to the cluster component — it would be an input to every later
-// component that declares the variable. secrets, agent-iam, managed-monitoring,
+// landing-zone component that declares the variable. secrets, agent-iam, managed-monitoring,
 // observability, druid, tenant-substrate, cluster-addons and cluster-bootstrap each declare
 // cluster_name, and their own envcommon hands them `cluster_name = <environment>-<base>`. An
 // ambient TF_VAR beats a terragrunt `inputs` value, so the leaked BASE name would win,

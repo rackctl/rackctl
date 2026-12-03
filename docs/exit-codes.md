@@ -1,8 +1,9 @@
 # Exit codes
 
-Each rackctl failure exits with a status that names its outcome, so a retry loop, a CI step
-or an agent can tell "this config is invalid" from "the platform is half-built and billing" —
-outcomes that call for opposite next moves.
+rackctl exits with a status that names the outcome of a failure, and with `1` only when no
+more specific code applies, so a retry loop, a CI step or an agent can tell "this config is
+invalid" from "the platform is half-built and billing" — outcomes that call for opposite next
+moves.
 
 The numbers are a contract. They are asserted by `TestExitCodes_AreStableAndDistinct` and
 must not be renumbered.
