@@ -146,7 +146,7 @@ internal/
 
 ## Author
 
-Built by Brandon Stokes ([@stxkxs](https://github.com/stxkxs)) in 2026 as the installer for the
+Built by [@stxkxs](https://github.com/stxkxs) in 2026 as the installer for the
 [nanohype](https://github.com/nanohype) platform, released under Apache-2.0 with the rest of it.
 Contact: [stxkxs.dev](https://stxkxs.dev).
 
