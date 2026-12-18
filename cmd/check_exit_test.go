@@ -71,11 +71,23 @@ func TestCheck_AnUnreachableClusterPassesOnlyWhenThereIsNoClusterYet(t *testing.
 
 // The same cluster name in another account or another region is a different cluster, and
 // asserting its health under this config's title reports on a platform nobody asked about.
+//
+// Each case differs from the example in exactly one field, so the region in the account and
+// name cases is the example's own: a literal region there would also differ whenever the
+// example's region does, and the case would pass on the region difference alone.
 func TestCheck_TheSameNameInAnotherAccountOrRegionIsTheWrongCluster(t *testing.T) {
+	cfg, err := config.Load(exampleConfig(t))
+	if err != nil {
+		t.Fatalf("load example: %v", err)
+	}
+	region := cfg.Cloud.Region
+	if region == "eu-west-1" {
+		t.Fatal("the example's region is the one the region case uses as the other region; pick another")
+	}
 	for _, tc := range []struct{ name, entry, says string }{
-		{"another account", "arn:aws:eks:us-west-2:222222222222:cluster/development-platform", "in account 222222222222"},
+		{"another account", "arn:aws:eks:" + region + ":222222222222:cluster/development-platform", "in account 222222222222"},
 		{"another region", "arn:aws:eks:eu-west-1:111111111111:cluster/development-platform", "in region eu-west-1"},
-		{"another name", "arn:aws:eks:us-west-2:111111111111:cluster/staging-platform", `"staging-platform"`},
+		{"another name", "arn:aws:eks:" + region + ":111111111111:cluster/staging-platform", `"staging-platform"`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			doc, stderr, code := runCheckJSON(t, checkStubs(t, "echo True", tc.entry, ""), exampleConfig(t))
