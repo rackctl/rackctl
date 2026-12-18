@@ -13,7 +13,7 @@ org:
 cloud:
   provider: aws
   accountId: "111111111111"
-  region: us-west-2              # required, no default: name a region your organization's SCPs allow
+  region: us-east-1              # required, no default: name a region your organization's SCPs allow
   profile: workload-development  # AWS SSO profile
 
 environment: development         # development | staging | production. Required, no default

@@ -75,6 +75,29 @@ func TestExample_AgreesWithTheDefaults(t *testing.T) {
 	}
 }
 
+// The example's region must be one a copied config can apply in.
+//
+// cloud.region has no default, so an operator who copies the example unchanged builds in
+// whatever region it names. componentDir resolves every component to
+// live/aws/workload-<env>/<region>/…, and nanohype/landing-zone authors each workload
+// account's tree under us-east-1 and no other region. us-east-1 is also the region an
+// organization that locks its accounts to one home region allows: CloudFront's ACM
+// certificates are issued there whatever the deployment region, so it is the region every
+// such account keeps open. Any other value fails the first apply, and under a region-lock
+// SCP it fails as AccessDenied rather than as a region error.
+func TestExample_RegionIsTheSubstrateRegion(t *testing.T) {
+	cfg, err := Load(examplePath(t))
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if got, want := cfg.Cloud.Region, "us-east-1"; got != want {
+		t.Errorf("cloud.region is %q in the example; want %q, the one region landing-zone "+
+			"authors workload trees in. A copied config builds where the example says, and "+
+			"anywhere else the first apply fails — as AccessDenied under a region-lock SCP",
+			got, want)
+	}
+}
+
 // The example must not hand an operator a real account id, region or org from somebody's
 // estate. It is a template: the values are the shape, and a real one presented as the
 // product's shape is a defect in an example exactly as in a default.

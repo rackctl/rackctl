@@ -181,7 +181,7 @@ func note(st *engine.State, format string, a ...any) {
 
 // componentDir is the landing-zone Terragrunt path for a component. The live
 // layout is live/aws/<account>/<region>/<env>/<component>, where the account
-// dir is workload-<env> (e.g. live/aws/workload-development/us-west-2/development/network).
+// dir is workload-<env> (e.g. live/aws/workload-development/us-east-1/development/network).
 func componentDir(st *engine.State, component string) string {
 	env := string(st.Config.Environment)
 	return fmt.Sprintf("live/aws/workload-%s/%s/%s/%s", env, st.Config.Cloud.Region, env, component)
